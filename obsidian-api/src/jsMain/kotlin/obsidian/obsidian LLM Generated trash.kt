@@ -29,6 +29,15 @@ open external class Workspace : GoodWorkspace {
      * @since 0.16.0
      */
     fun getLeaf(newLeaf: Boolean = definedExternally): WorkspaceLeaf
+
+    /**
+     * Iterate through all leaves, including main area leaves, floating leaves, and sidebar leaves.
+     *
+     * Mirrors:
+     * `iterateAllLeaves(callback: (leaf: WorkspaceLeaf) => any): void;`
+     * from obsidian.d.ts.
+     */
+    fun iterateAllLeaves(callback: (leaf: WorkspaceLeaf) -> Any)
 }
 
 external class Vault {
