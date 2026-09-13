@@ -1,7 +1,4 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 plugins {
-	alias(libs.plugins.kotlinMultiplatform)
 	alias(libs.plugins.kotest)
 	alias(libs.plugins.ksp)
     id("javascript-build")
@@ -32,12 +29,6 @@ kotlin {
 			// an alternative to this is to write `js.useCommonJs()` outside of `compilerOptions`
 			moduleKind = org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_COMMONJS
 		}
-	}
-
-	// this compilerOptions block applies to ALL kotlin source sets in this project
-	compilerOptions {
-		apiVersion = KotlinVersion.KOTLIN_2_4
-		languageVersion = KotlinVersion.KOTLIN_2_4
 	}
 
 	sourceSets {
