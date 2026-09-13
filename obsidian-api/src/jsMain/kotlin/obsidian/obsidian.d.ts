@@ -451,6 +451,11 @@ export class App {
      * @since 1.10.0
      */
     renderContext: RenderContext;
+    /**
+     * @public
+     * @since 1.11.4
+     */
+    secretStorage: SecretStorage;
 
     /**
      * @public
@@ -509,33 +514,167 @@ export abstract class BaseComponent {
 }
 
 /**
+ * BasesOptions and the associated sub-types are configuration-driven settings controls
+ * which can be provided by a {@link BasesViewRegistration} to expose configuration options
+ * to users in the view config menu of the Bases toolbar.
  * @public
  * @since 1.10.0
  */
-export interface BaseOption {
+export type BasesAllOptions = BasesOptions | BasesOptionGroup<BasesOptions>;
+
+/**
+ * Represents the serialized format of a Bases query as stored in a `.base` file.
+ *
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesConfigFile {
     /**
      * @public
      * @since 1.10.0
      */
-    key: string;
+    filters?: BasesConfigFileFilter;
+
     /**
+     * Configuration for properties in this Base.
+     *
+     * Valid keys for this object currently include:
+     *
+     *   - displayName: string
+     *
+     * @public
+     * @since 1.10.0
+     */
+    properties?: Record<string, Record<string, any>>;
+    /**
+     * Configuration for formulas used in this Base.
+     *
+     * Key: Formula property name.
+     * Value: Formula string.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    formulas?: Record<string, string>;
+    /**
+     * Configuration for summary formulas used in this Base.
+     *
+     * Key: Summary formula name.
+     * Value: Formula string.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    summaries?: Record<string, string>;
+    /**
+     * Configuration for views used in this Base.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    views?: BasesConfigFileView[];
+
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export type BasesConfigFileFilter = string | {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    and: BasesConfigFileFilter[];
+} | {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    or: BasesConfigFileFilter[];
+} | {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    not: BasesConfigFileFilter[];
+};
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesConfigFileView {
+    /**
+     * Unique identifier for the view type. Used to select the correct view renderer.
+     *
      * @public
      * @since 1.10.0
      */
     type: string;
     /**
+     * Friendly name for this view, displayed in the UI to select between views.
+     *
      * @public
      * @since 1.10.0
      */
-    displayName: string;
+    name: string;
     /**
-     * If provided, the option will be hidden if the function returns true.
+     * Additional filters, applied only to this view.
      *
      * @public
-     * @since 1.10.2
-     * @param config - Read-only copy of the current view configuration.
+     * @since 1.10.0
      */
-    shouldHide?: (config: BasesViewConfig) => boolean;
+    filters?: BasesConfigFileFilter;
+    /**
+     * Configuration for grouping the results of this view.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    groupBy?: {
+
+    };
+    /**
+     * An ordered list of the properties to display in this view.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    order?: string[];
+    /**
+     * Configuration of summaries to display for each property in this view.
+     *
+     * Key: Property name.
+     * Value: Summary formula name.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    summaries?: Record<string, string>;
+
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesDropdownOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'dropdown';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    options: Record<string, string>;
 }
 
 /**
@@ -553,7 +692,7 @@ export class BasesEntry implements FormulaContext {
 
     /**
      * Get the value of the property.
-     * @throws Error if the property is a formula and cannot be evaluated.
+     * Note: Errors are returned as {@link ErrorValue}
      * @public
      * @since 1.10.0
      */
@@ -590,6 +729,168 @@ export class BasesEntryGroup {
 }
 
 /**
+ * A text input allowing selection of a file from in the vault.
+ * @public
+ * @since 1.10.2
+ */
+export interface BasesFileOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    type: 'file';
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    placeholder?: string;
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    filter?: (file: TFile) => boolean;
+}
+
+/**
+ * A text input allowing selection of a folder from in the vault.
+ * @public
+ * @since 1.10.2
+ */
+export interface BasesFolderOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    type: 'folder';
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    placeholder?: string;
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    filter?: (folder: TFolder) => boolean;
+}
+
+/**
+ * A text input supporting formula evaluation.
+ * @public
+ * @since 1.10.2
+ */
+export interface BasesFormulaOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    type: 'formula';
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.2
+     */
+    placeholder?: string;
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesMultitextOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'multitext';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: string[];
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    key: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    displayName: string;
+    /**
+     * If provided, the option will be hidden if the function returns true.
+     *
+     * @public
+     * @since 1.10.2
+     */
+    shouldHide?: () => boolean;
+}
+
+/**
+ * Collapsible container for other ViewOptions.
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesOptionGroup<T extends BasesOption> {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'group';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    displayName: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    items: T[];
+    /**
+     * If provided, the group will be hidden if the function returns true.
+     *
+     * @public
+     * @since 1.10.2
+     * @param config - Read-only copy of the current view configuration.
+     */
+    shouldHide?: () => boolean;
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export type BasesOptions = BasesDropdownOption | BasesFileOption | BasesFolderOption | BasesFormulaOption | BasesMultitextOption | BasesPropertyOption | BasesSliderOption | BasesTextOption | BasesToggleOption;
+
+/**
  * A parsed version of the {@link BasesPropertyId}.
  *
  * @public
@@ -616,6 +917,36 @@ export interface BasesProperty {
  * @since 1.10.0
  */
 export type BasesPropertyId = `${BasesPropertyType}.${string}`;
+
+/**
+ * A dropdown menu allowing selection of a property.
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesPropertyOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'property';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    placeholder?: string;
+    /**
+     * If provided, only properties which pass the filter will be included for selection in the property dropdown.
+     *
+     * @public
+     * @since 1.10.0
+     */
+    filter?: (prop: BasesPropertyId) => boolean;
+}
 
 /**
  * The three valid "sources" of a property in a Base.
@@ -674,6 +1005,43 @@ export class BasesQueryResult {
  * @public
  * @since 1.10.0
  */
+export interface BasesSliderOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'slider';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: number;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    min?: number;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    max?: number;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    step?: number;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    instant?: boolean;
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
 export type BasesSortConfig = {
     /**
      * @public
@@ -686,6 +1054,45 @@ export type BasesSortConfig = {
      */
     direction: 'ASC' | 'DESC';
 };
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesTextOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'text';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: string;
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    placeholder?: string;
+}
+
+/**
+ * @public
+ * @since 1.10.0
+ */
+export interface BasesToggleOption extends BasesOption {
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    type: 'toggle';
+    /**
+     * @public
+     * @since 1.10.0
+     */
+    default?: boolean;
+}
 
 /**
  * Plugins can create a class which extends this in order to render a Base.
@@ -746,7 +1153,7 @@ export abstract class BasesView extends Component {
      * @public
      * @since 1.10.2
      */
-    createFileForView(baseFileName: string, frontmatterProcessor?: (frontmatter: Frontmatter) => void): Promise<void>;
+    createFileForView(baseFileName?: string, frontmatterProcessor?: (frontmatter: any) => void): Promise<void>;
 
 }
 
@@ -866,7 +1273,7 @@ export interface BasesViewRegistration {
      * @public
      * @since 1.10.0
      */
-    options?: () => ViewOption[];
+    options?: (config: BasesViewConfig) => BasesAllOptions[];
 }
 
 /**
@@ -943,10 +1350,25 @@ export class ButtonComponent extends BaseComponent {
      */
     removeCta(): this;
     /**
+     * @deprecated Use {@link setDestructive} for a destructive button, or
+     * `setDestructive().setCta()` for a destructive primary action.
      * @public
      * @since 0.11.0
      */
     setWarning(): this;
+    /**
+     * Style the button as destructive (e.g. for actions that delete data or are
+     * otherwise hard to undo). Compose with {@link setCta} for a destructive
+     * primary action.
+     * @public
+     * @since 1.13.0
+     */
+    setDestructive(): this;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    removeDestructive(): this;
     /**
      * @public
      * @since 1.1.0
@@ -1113,6 +1535,11 @@ export class CapacitorAdapter implements DataAdapter {
     append(normalizedPath: string, data: string, options?: DataWriteOptions): Promise<void>;
     /**
      * @public
+     * @since 1.12.3
+     */
+    appendBinary(normalizedPath: string, data: ArrayBuffer, options?: DataWriteOptions): Promise<void>;
+    /**
+     * @public
      * @since 1.7.2
      */
     process(normalizedPath: string, fn: (data: string) => string, options?: DataWriteOptions): Promise<string>;
@@ -1164,13 +1591,53 @@ export class CapacitorAdapter implements DataAdapter {
 }
 
 /**
- * A closeable component that can get dismissed via the Android 'back' button.
  * @public
+ * @since 1.12.2
  */
-export interface CloseableComponent {
-    /** @public */
-    close(): void;
+export interface CliData {
+    /**
+     * @public
+     * @since 1.12.2
+     */
+    [key: string]: string | 'true';
 }
+
+/**
+ * @public
+ * @since 1.12.2
+ */
+export interface CliFlag {
+    /**
+     * Value placeholder (e.g., '<filename>', '<path>'). Omit for boolean flags.
+     * @public
+     * @since 1.12.2
+     */
+    value?: string;
+    /**
+     * Description shown in help and autocomplete
+     * @public
+     * @since 1.12.2
+     */
+    description: string;
+    /**
+     * Whether this flag is required (default: false)
+     * @public
+     * @since 1.12.2
+     */
+    required?: boolean;
+}
+
+/**
+ * @public
+ * @since 1.12.2
+ */
+export type CliFlags = Record<string, CliFlag>;
+
+/**
+ * @public
+ * @since 1.12.2
+ */
+export type CliHandler = (params: CliData) => string | Promise<string>;
 
 /**
  * Color picker component. Values are by default 6-digit hash-prefixed hex strings like `#000000`.
@@ -1445,6 +1912,89 @@ export class Component {
     registerInterval(id: number): number;
 }
 
+/**
+ * A button inside a {@link ConfirmationModal}'s button row. Clicking the button
+ * closes the modal after the click handler resolves; return a truthy value from
+ * the handler to keep the modal open (for example, to surface a validation error).
+ * @public
+ * @since 1.13.0
+ */
+export class ConfirmationButton extends ButtonComponent {
+
+    /**
+     * Private constructor. Use {@link ConfirmationModal.addButton} instead.
+     * @public
+     */
+    private constructor();
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    onClick(handler: (evt: MouseEvent) => unknown | Promise<unknown>): this;
+    /**
+     * Mark this button as the focus target when the modal opens. If multiple
+     * buttons in the same modal have this set, the last-marked one wins.
+     * @public
+     * @since 1.13.0
+     */
+    setInitialFocus(): this;
+    /**
+     * Place the button separately from the main button group (e.g. for a
+     * tertiary action that shouldn't sit next to the primary/cancel pair).
+     * @public
+     * @since 1.13.0
+     */
+    setSecondary(): this;
+    /**
+     * Style the button as the dismissal action.
+     * @public
+     * @since 1.13.0
+     */
+    setCancel(): this;
+}
+
+/**
+ * A modal that asks the user to confirm an action. Use {@link ConfirmationModal.addButton}
+ * to add each option to the button row, and {@link ConfirmationModal.addCancelButton} for
+ * the dismissal button. Buttons auto-close the modal on click unless the handler returns truthy.
+ * @public
+ * @since 1.13.0
+ */
+export class ConfirmationModal extends Modal {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    buttonContainerEl: HTMLElement;
+
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    constructor(app: App);
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    addClass(cls: string): this;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    addCheckbox(label: string, cb: (value: boolean) => any | Promise<any>): this;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    addButton(cb: (btn: ConfirmationButton) => any): this;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    addCancelButton(text?: string): this;
+
+}
+
 /** @public */
 export type Constructor<T> = abstract new (...args: any[]) => T;
 
@@ -1517,6 +2067,15 @@ export interface DataAdapter {
      * @public
      */
     append(normalizedPath: string, data: string, options?: DataWriteOptions): Promise<void>;
+    /**
+     * Add data to the end of a binary file.
+     * @param normalizedPath - path to file, use {@link normalizePath} to normalize beforehand.
+     * @param data - the data to append.
+     * @param options - (Optional)
+     * @public
+     * @since 1.12.3
+     */
+    appendBinary(normalizedPath: string, data: ArrayBuffer, options?: DataWriteOptions): Promise<void>;
     /**
      * Atomically read, modify, and save the contents of a plaintext file.
      * @param normalizedPath - path to file/folder, use {@link normalizePath} to normalize beforehand.
@@ -1657,7 +2216,7 @@ export class DateValue extends NotNullValue {
  *
  * @param cb - The function to call.
  * @param timeout - The timeout to wait, in milliseconds
- * @param resetTimer - Whether to reset the timeout when the debouncer is called again.
+ * @param resetTimer - Whether to reset the timeout when the debounce function is called again.
  * @returns a debounced function that takes the same parameter as the original function.
  * @example
  * ```ts
@@ -1699,6 +2258,41 @@ export interface Debouncer<T extends unknown[], V> {
 export function displayTooltip(newTargetEl: HTMLElement, content: string | DocumentFragment, options?: TooltipOptions): void;
 
 /**
+ * A read-only display value for a setting row: a value label and an optional
+ * status indicator. On a navigable row, it surfaces the value edited on the
+ * page the row opens, so the user can see it without opening that page.
+ * @public
+ * @since 1.13.1
+ */
+export class DisplayValueComponent {
+    /**
+     * @public
+     * @since 1.13.1
+     */
+    valueEl: HTMLElement;
+
+    /**
+     * @public
+     */
+    constructor(containerEl: HTMLElement);
+    /**
+     * Set the value label text. Pass an empty string or `null` to clear it.
+     * @public
+     * @since 1.13.1
+     */
+    setValue(value: string | null): this;
+    /**
+     * Show a status indicator on the row. Use `'warning'` when the value needs
+     * the user's attention; the explanation itself belongs on the page this
+     * row leads to, while this only signals that there is something to look at.
+     * Pass `null` to clear it.
+     * @public
+     * @since 1.13.1
+     */
+    setStatus(status: 'warning' | null): this;
+}
+
+/**
  * @public
  * @since 0.9.7
  */
@@ -1713,6 +2307,7 @@ export class DropdownComponent extends ValueComponent<string> {
      * @public
      */
     constructor(containerEl: HTMLElement);
+
     /**
      * @public
      * @since 1.2.3
@@ -1743,28 +2338,6 @@ export class DropdownComponent extends ValueComponent<string> {
      * @since 0.9.7
      */
     onChange(callback: (value: string) => any): this;
-}
-
-/**
- * @public
- * @since 1.10.0
- */
-export interface DropdownOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'dropdown';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    options: Record<string, string>;
 }
 
 /**
@@ -2329,10 +2902,13 @@ export class FileManager {
     renameFile(file: TAbstractFile, newPath: string): Promise<void>;
 
     /**
+     * Prompt the user to confirm they want to delete the specified file or folder
+     * @param file - the file or folder to delete
+     * @returns A promise that resolves to true if the prompt was confirmed or false if it was canceled
      * @public
      * @since 0.15.0
      */
-    promptForDeletion(file: TAbstractFile): Promise<void>;
+    promptForDeletion(file: TAbstractFile): Promise<boolean>;
 
     /**
      * Remove a file or a folder from the vault according the user's preferred 'trash'
@@ -2390,34 +2966,6 @@ export class FileManager {
      */
     getAvailablePathForAttachment(filename: string, sourcePath?: string): Promise<string>;
 
-}
-
-/**
- * A text input allowing selection of a file from in the vault.
- * @public
- * @since 1.10.2
- */
-export interface FileOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    type: 'file';
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    placeholder?: string;
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    filter?: (file: TFile) => boolean;
 }
 
 /**
@@ -2492,6 +3040,11 @@ export class FileSystemAdapter implements DataAdapter {
      * @public
      */
     append(normalizedPath: string, data: string, options?: DataWriteOptions): Promise<void>;
+    /**
+     * @public
+     * @since 1.12.3
+     */
+    appendBinary(normalizedPath: string, data: ArrayBuffer, options?: DataWriteOptions): Promise<void>;
     /**
      * @public
      */
@@ -2640,34 +3193,6 @@ export abstract class FileView extends ItemView {
 export function finishRenderMath(): Promise<void>;
 
 /**
- * A text input allowing selection of a folder from in the vault.
- * @public
- * @since 1.10.2
- */
-export interface FolderOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    type: 'folder';
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    placeholder?: string;
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    filter?: (folder: TFolder) => boolean;
-}
-
-/**
  * @public
  */
 export interface FootnoteCache extends CacheItem {
@@ -2709,29 +3234,6 @@ export interface FootnoteSubpathResult extends SubpathResult {
  */
 export interface FormulaContext {
 
-}
-
-/**
- * A text input supporting formula evaluation.
- * @public
- * @since 1.10.2
- */
-export interface FormulaOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    type: 'formula';
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.2
-     */
-    placeholder?: string;
 }
 
 /**
@@ -2871,37 +3373,6 @@ export function getLanguage(): string;
 export function getLinkpath(linktext: string): string;
 
 /**
- * Collapsible container for other ViewOptions.
- * @public
- * @since 1.10.0
- */
-export interface GroupOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'group';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    displayName: string;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    items: Exclude<ViewOption, GroupOption>[];
-    /**
-     * If provided, the group will be hidden if the function returns true.
-     *
-     * @public
-     * @since 1.10.2
-     * @param config - Read-only copy of the current view configuration.
-     */
-    shouldHide?: (config: BasesViewConfig) => boolean;
-}
-
-/**
  * @public
  */
 export interface HeadingCache extends CacheItem {
@@ -2947,6 +3418,16 @@ export type HexString = string;
 
 /** @public */
 export function hexToArrayBuffer(hex: string): ArrayBuffer;
+
+/**
+ * @public
+ */
+export interface HistoryHandler {
+    /** @public */
+    onHistoryBack(): void;
+    /** @public */
+    onHistoryForward?(): void;
+}
 
 /**
  * @public
@@ -3350,7 +3831,7 @@ export class ListValue extends NotNullValue {
 /**
  * @public
  */
-export const livePreviewState: ViewPlugin<LivePreviewStateType>;
+export const livePreviewState: ViewPlugin<LivePreviewStateType, undefined>;
 
 /**
  * The object stored in the view plugin {@link livePreviewState}
@@ -3761,7 +4242,7 @@ export type MarkdownViewModeType = 'source' | 'preview';
 /**
  * @public
  */
-export class Menu extends Component implements CloseableComponent {
+export class Menu extends Component implements HistoryHandler {
 
     /**
      * @public
@@ -3783,14 +4264,20 @@ export class Menu extends Component implements CloseableComponent {
     /**
      * Adds a menu item. Only works when menu is not shown yet.
      * @public
+     * @since 0.15.3
      */
     addItem(cb: (item: MenuItem) => any): this;
     /**
      * Adds a separator. Only works when menu is not shown yet.
      * @public
+     * @since 0.15.3
      */
     addSeparator(): this;
-
+    /**
+     * @public
+     * @since 0.16.0
+     */
+    setParentElement(el: HTMLElement): this;
     /**
      * @public
      * @since 0.12.6
@@ -3801,6 +4288,7 @@ export class Menu extends Component implements CloseableComponent {
      * @since 1.1.0
      */
     showAtPosition(position: MenuPositionDef, doc?: Document): this;
+
     /**
      * @public
      */
@@ -3837,20 +4325,23 @@ export class MenuItem {
      * @param icon - ID of the icon, can use any icon loaded with {@link addIcon} or from the built-in lucide library.
      * @see The Obsidian icon library includes the {@link https://lucide.dev/ Lucide icon library}, any icon name from their site will work here.
      * @public
+     * @since 0.16.2
      */
     setIcon(icon: IconName | null): this;
 
     /**
      * @public
+     * @since 0.16.2
      */
     setChecked(checked: boolean | null): this;
     /**
      * @public
+     * @since 0.15.0
      */
     setDisabled(disabled: boolean): this;
     /**
      * @param state - If the warning state is enabled
-     * If set to true the MenuItem's title and icon will become red. Or whatever colour is applied to the class 'is-warning' by a theme.
+     * If set to true the MenuItem's title and icon will become red. Or whatever color is applied to the class 'is-warning' by a theme.
      * @public
      * @since 0.15.0
      */
@@ -3871,6 +4362,7 @@ export class MenuItem {
      * To find the section IDs of an existing menu, inspect the DOM elements
      * to see their `data-section` attribute.
      * @public
+     * @since 0.15.3
      */
     setSection(section: string): this;
 
@@ -3982,7 +4474,7 @@ export class MetadataCache extends Events {
 /**
  * @public
  */
-export class Modal implements CloseableComponent {
+export class Modal implements HistoryHandler {
     /**
      * @public
      */
@@ -4019,8 +4511,9 @@ export class Modal implements CloseableComponent {
      * @public
      */
     constructor(app: App);
+
     /**
-     * Show the modal on the active window. On mobile, the modal will animate on screen.
+     * Show the modal on the active window. On phones, the modal will animate on screen.
      * @public
      */
     open(): void;
@@ -4109,23 +4602,6 @@ export class MomentFormatComponent extends TextComponent {
 
 /**
  * @public
- * @since 1.10.0
- */
-export interface MultitextOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'multitext';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: string[];
-}
-
-/**
- * @public
  */
 export function normalizePath(path: string): string;
 
@@ -4151,6 +4627,7 @@ export class Notice {
      * @since 1.8.7
      */
     messageEl: HTMLElement;
+
     /**
      * @param message - The message to be displayed, can either be a simple string or a {@link DocumentFragment}
      * @param duration - Time in milliseconds to show the notice for. If this is 0, the
@@ -4434,6 +4911,13 @@ export abstract class Plugin extends Component {
      */
     manifest: PluginManifest;
     /**
+     * Plugin settings. Assign loaded data here in `onload`. Declare a
+     * concrete type on your subclass to type it.
+     * @public
+     * @since 1.13.0
+     */
+    settings?: unknown;
+    /**
      * @public
      */
     constructor(app: App, manifest: PluginManifest);
@@ -4549,6 +5033,20 @@ export abstract class Plugin extends Component {
      */
     registerEditorSuggest(editorSuggest: EditorSuggest<any>): void;
     /**
+     * Register a CLI handler to handle a command from the CLI.
+     * Command IDs must be globally unique. Attempting to register a command that is already registered will throw an Error.
+     *
+     * Use the format `<plugin-id>` for your default command, and `<plugin-id>:<action>` for sub-commands and actions.
+     *
+     * @param command The command ID that will be used. Use alphanumeric characters without spaces.
+     * @param description The description text to provide in the help command, and in auto-completion prompts.
+     * @param flags Command line flags that can be passed in.
+     * @param handler The callback handler to handle a CLI invocation.
+     * @public
+     * @since 1.12.2
+     */
+    registerCliHandler(command: string, description: string, flags: CliFlags | null, handler: CliHandler): void;
+    /**
      * Load settings data from disk.
      * Data is stored in `data.json` in the plugin folder.
      * @see {@link https://docs.obsidian.md/Plugins/User+interface/Settings}
@@ -4654,6 +5152,25 @@ export abstract class PluginSettingTab extends SettingTab {
      * @public
      */
     constructor(app: App, plugin: Plugin);
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    getSettingDefinitions(): SettingDefinitionItem[];
+    /**
+     * Reads from `this.plugin.settings`. Override to read from a different
+     * data source.
+     * @public
+     * @since 1.13.0
+     */
+    getControlValue(key: string): unknown;
+    /**
+     * Mutates and persists `this.plugin.settings`. Override to write to a
+     * different data source.
+     * @public
+     * @since 1.13.0
+     */
+    setControlValue(key: string, value: unknown): void | Promise<void>;
 }
 
 /**
@@ -4681,7 +5198,7 @@ export enum PopoverState {
  * Base class for adding a type-ahead popover.
  * @public
  */
-export abstract class PopoverSuggest<T> implements ISuggestOwner<T>, CloseableComponent {
+export abstract class PopoverSuggest<T> implements ISuggestOwner<T>, HistoryHandler {
     /** @public */
     app: App;
     /** @public */
@@ -4787,36 +5304,6 @@ export class ProgressBarComponent extends ValueComponent<number> {
      */
     setValue(value: number): this;
 
-}
-
-/**
- * A dropdown menu allowing selection of a property.
- * @public
- * @since 1.10.0
- */
-export interface PropertyOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'property';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    placeholder?: string;
-    /**
-     * If provided, only properties which pass the filter will be included for selection in the property dropdown.
-     *
-     * @public
-     * @since 1.10.0
-     */
-    filter?: (prop: BasesPropertyId) => boolean;
 }
 
 /**
@@ -5121,6 +5608,62 @@ export interface SearchResultContainer {
 
 /**
  * @public
+ * @since 1.11.1
+ */
+export class SecretComponent extends BaseComponent {
+
+    /**
+     * @public
+     */
+    constructor(app: App, containerEl: HTMLElement);
+    /**
+     * @public
+     * @since 1.11.4
+     */
+    setValue(value: string): this;
+    /**
+     * @public
+     * @since 1.11.4
+     */
+    onChange(cb: (value: string) => unknown): this;
+}
+
+/**
+ * @public
+ * @since 1.11.4
+ */
+export class SecretStorage extends Events {
+
+    /**
+     * Sets a secret in the storage.
+     * @param id Lowercase alphanumeric ID with optional dashes
+     * @param secret The secret value to store
+     * @throws Error if ID is invalid
+     * @public
+     * @since 1.11.4
+     */
+    setSecret(id: string, secret: string): void;
+
+    /**
+     * Gets a secret from storage
+     * @param id The secret ID
+     * @returns The secret value or null if not found
+     * @public
+     * @since 1.11.4
+     */
+    getSecret(id: string): string | null;
+    /**
+     * Lists all secrets in storage
+     * @returns Array of secret IDs
+     * @public
+     * @since 1.11.4
+     */
+    listSecrets(): string[];
+
+}
+
+/**
+ * @public
  */
 export interface SectionCache extends CacheItem {
     /**
@@ -5180,9 +5723,37 @@ export class Setting {
      */
     components: BaseComponent[];
     /**
+     * Error message element shown below the input.
+     * Created by {@link setErrorMessage}.
+     * @public
+     * @since 1.13.0
+     */
+    errorEl: HTMLElement | null;
+    /**
      * @public
      */
     constructor(containerEl: HTMLElement);
+    /**
+     * Show a persistent validation error message below the setting. Pass an
+     * empty string or `null` to clear it. Adds the `is-invalid` class to the
+     * setting row when a message is present.
+     * @public
+     * @since 1.13.0
+     */
+    setErrorMessage(message: string | null): this;
+    /**
+     * Add a read-only display value to the row. On a navigable row, this
+     * surfaces the value edited on the page the row opens, so the user can see
+     * it without opening that page.
+     * @public
+     * @since 1.13.1
+     */
+    addDisplayValue(cb: (component: DisplayValueComponent) => any): this;
+    /**
+     * @public
+     * @since 0.9.7
+     */
+    setName(name: string): this;
     /**
      * @public
      * @since 0.12.16
@@ -5236,6 +5807,11 @@ export class Setting {
     addText(cb: (component: TextComponent) => any): this;
     /**
      * @public
+     * @since 1.11.0
+     */
+    addComponent<T extends BaseComponent>(cb: (el: HTMLElement) => T): this;
+    /**
+     * @public
      * @since 0.9.21
      */
     addSearch(cb: (component: SearchComponent) => any): this;
@@ -5285,11 +5861,699 @@ export class Setting {
 
 /**
  * @public
+ * @since 1.13.0
+ */
+export interface SettingColorControl<K extends string = string> extends SettingControlBase<HexString, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'color';
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export type SettingControl<K extends string = string> = SettingToggleControl<K> | SettingDropdownControl<K> | SettingTextControl<K> | SettingTextAreaControl<K> | SettingNumberControl<K> | SettingFileControl<K> | SettingFolderControl<K> | SettingSliderControl<K> | SettingColorControl<K>;
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingControlBase<V, K extends string = string> {
+    /**
+     * The config/storage property name passed to `getControlValue` and
+     * `setControlValue` on the setting tab.
+     * @public
+     * @since 1.13.0
+     */
+    key: K;
+    /**
+     * Fallback when the resolver returns undefined/null.
+     * @public
+     * @since 1.13.0
+     */
+    defaultValue?: V;
+    /**
+     * Validate a candidate value before it is persisted. Return a non-empty
+     * string to reject the change and surface it as an inline error message
+     * below the setting; return void/empty/undefined to accept and persist.
+     *
+     * Primarily intended for text-bearing controls (`text`, `textarea`,
+     * `number`, `file`, `folder`) where the user can enter values the bind's
+     * type alone can't constrain.
+     *
+     * The stored value may already be invalid when the setting is rendered
+     * (e.g. data from a previous version of your plugin). The framework
+     * runs `validate` once on mount and shows the message if the seeded
+     * value fails; it does not modify or replace the stored value. Plugins
+     * that need to enforce invariants on stored data should validate again
+     * when reading their settings.
+     * @public
+     * @since 1.13.0
+     */
+    validate?: (value: V) => string | void | Promise<string | void>;
+    /**
+     * Disables the control. Evaluated on each render, so a function form can
+     * reflect runtime state (e.g. whether another plugin is installed). Call
+     * `update()` on the setting tab to re-evaluate after the underlying state
+     * changes.
+     * @public
+     * @since 1.13.0
+     */
+    disabled?: boolean | (() => boolean);
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export type SettingDefinition<K extends string = string> = SettingDefinitionControl<K> | SettingDefinitionRender | SettingDefinitionAction | SettingDefinitionEmpty;
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionAction extends SettingDefinitionBase {
+    /**
+     * Callback invoked when the action setting is clicked. Receives the row
+     * element and the row's current index within its parent group or list.
+     * @public
+     * @since 1.13.0
+     */
+    action: (el: HTMLElement, index: number) => void;
+    /**
+     * Disables the row. Evaluated on each render. Call `update()` on the
+     * setting tab to re-evaluate.
+     * @public
+     * @since 1.13.0
+     */
+    disabled?: boolean | (() => boolean);
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    control?: never;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    render?: never;
+}
+
+/**
+ * Configuration for a {@link SettingDefinitionList}'s `addItem` affordance.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionAddItem {
+    /**
+     * Mobile row label and desktop button tooltip.
+     * @public
+     * @since 1.13.0
+     */
+    name: string;
+    /**
+     * Called when the affordance is clicked or tapped. Receives the affordance
+     * element (the `+` button on desktop, the add-item row on mobile).
+     * @public
+     * @since 1.13.0
+     */
+    action: (el: HTMLElement) => void;
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionBase {
+    /**
+     * Display name — used for rendering and search.
+     * @public
+     * @since 1.13.0
+     */
+    name: string;
+    /**
+     * Description text or fragment. Used for rendering; the textContent of a
+     * fragment is used for search.
+     * @public
+     * @since 1.13.0
+     */
+    desc?: string | DocumentFragment;
+    /**
+     * Additional search terms.
+     * @public
+     * @since 1.13.0
+     */
+    aliases?: string[];
+    /**
+     * Controls search visibility. `false` or `() => false` excludes from search. Default: true.
+     * @public
+     * @since 1.13.0
+     */
+    searchable?: boolean | (() => boolean);
+    /**
+     * Controls whether the item is rendered. `false` or `() => false` hides
+     * the item and also excludes it from search for that render cycle.
+     * Evaluated on each render; call `update()` on the setting tab to
+     * re-evaluate after the underlying state changes. Default: true.
+     * @public
+     * @since 1.13.0
+     */
+    visible?: boolean | (() => boolean);
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionControl<K extends string = string> extends SettingDefinitionBase {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    control: SettingControl<K>;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    action?: never;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    render?: never;
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionEmpty extends SettingDefinitionBase {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    control?: never;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    action?: never;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    render?: never;
+}
+
+/**
+ * A group of settings rendered under a shared heading. Used as an inline
+ * group in the array returned by `getSettingDefinitions()`. For collections
+ * of mutable data (with add/delete/reorder affordances), use
+ * {@link SettingDefinitionList} instead.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionGroup<K extends string = string> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'group' | 'list';
+    /**
+     * Heading text displayed above the group.
+     * @public
+     * @since 1.13.0
+     */
+    heading?: string;
+    /**
+     * CSS classes to add to the group element.
+     * @public
+     * @since 1.13.0
+     */
+    cls?: string;
+    /**
+     * Adds a search input to the group header that filters the group's
+     * children by `match(def, query)`. The query is preserved across
+     * re-renders and the filter is reapplied after each render.
+     * @public
+     * @since 1.13.1
+     */
+    search?: {
+        /**
+         * Placeholder text for the search input.
+         * @public
+         * @since 1.13.1
+         */
+        placeholder?: string;
+        /**
+         * Predicate called for each direct child definition of this group.
+         * Return true to show the item, false to hide. Items with
+         * `searchable: false` bypass this filter and always show.
+         * @public
+         * @since 1.13.1
+         */
+        match: (def: SettingDefinition, query: string) => boolean;
+    };
+    /**
+     * Extra button configuration for the header.
+     * @public
+     * @since 1.13.0
+     */
+    extraButtons?: ((component: ExtraButtonComponent) => any)[];
+    /**
+     * Settings within this group.
+     * @public
+     * @since 1.13.0
+     */
+    items?: SettingGroupItem<K>[];
+    /**
+     * Controls whether the group is rendered. `false` or `() => false` hides
+     * it entirely (heading, controls, and items). Evaluated on each render.
+     * Default: true.
+     * @public
+     * @since 1.13.0
+     */
+    visible?: boolean | (() => boolean);
+}
+
+/**
+ * A single item in the array returned by `getSettingDefinitions()`.
+ * @public
+ * @since 1.13.0
+ */
+export type SettingDefinitionItem<K extends string = string> = SettingDefinition<K> | SettingDefinitionGroup<K> | SettingDefinitionList<K> | SettingDefinitionPage<K>;
+
+/**
+ * A specialized {@link SettingDefinitionGroup} for collections of mutable
+ * data: entries the user adds, reorders, or removes. Rendered with a more
+ * compact visual style than a group, and supports `emptyState`, `onReorder`,
+ * and `onDelete` for the mutation affordances.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionList<K extends string = string> extends SettingDefinitionGroup<K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'list';
+    /**
+     * Text to display when `items` is empty.
+     * @public
+     * @since 1.13.0
+     */
+    emptyState?: string | DocumentFragment;
+    /**
+     * When set, adds a drag handle to each item and enables drag-to-reorder. Called with old and new indices.
+     * @public
+     * @since 1.13.0
+     */
+    onReorder?: (oldIndex: number, newIndex: number) => void;
+    /**
+     * When set, adds a delete button to each item and enables Delete/Backspace keyboard shortcut. Called with the item index.
+     * @public
+     * @since 1.13.0
+     */
+    onDelete?: (index: number) => void;
+    /**
+     * Add-entry affordance. The framework renders a platform-appropriate
+     * control: on desktop, a `+` button in the list header (with `name` as
+     * the tooltip); on mobile, a tappable `+ {name}` row appended below
+     * the list.
+     *
+     * The mobile row is not part of the indexed `items`: it does not appear
+     * in search, does not receive delete or reorder affordances, and is not
+     * counted by `onDelete`/`onReorder` indices.
+     * @public
+     * @since 1.13.0
+     */
+    addItem?: SettingDefinitionAddItem;
+}
+
+/**
+ * A declarative page of settings rendered as a navigable entry.
+ * Used as an inline page in the array returned by `getSettingDefinitions()`.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionPage<K extends string = string> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'page';
+    /**
+     * Display name shown as the navigable entry and page title.
+     * @public
+     * @since 1.13.0
+     */
+    name: string;
+    /**
+     * Description shown on the navigable entry.
+     * @public
+     * @since 1.13.0
+     */
+    desc?: string | DocumentFragment;
+    /**
+     * Surfaces the current value on the entry, so the user can see it without
+     * opening the page where it is edited. Call `update()` on the setting tab
+     * to refresh it after the value changes.
+     * @public
+     * @since 1.13.1
+     */
+    displayValue?: string | (() => string);
+    /**
+     * Adds a status indicator to the entry. Use `'warning'` when the value on
+     * the page needs the user's attention. Call `update()` on the setting tab
+     * to refresh it after the underlying state changes.
+     * @public
+     * @since 1.13.1
+     */
+    status?: 'warning' | null | (() => 'warning' | null);
+    /**
+     * Inline items rendered as a declarative sub-page. Can include groups
+     * and nested pages. Mutually exclusive with `page`.
+     * @public
+     * @since 1.13.0
+     */
+    items?: SettingDefinitionItem<K>[];
+    /**
+     * Factory for a custom {@link SettingPage} subclass. Use this when the
+     * sub-page is rendered imperatively rather than from a list of
+     * definitions. Mutually exclusive with `items`. The factory is called
+     * each time the page is opened.
+     * @public
+     * @since 1.13.0
+     */
+    page?: () => SettingPage;
+    /**
+     * Controls whether the page link is rendered. `false` or `() => false`
+     * hides the navigable entry. Evaluated on each render. Default: true.
+     * @public
+     * @since 1.13.0
+     */
+    visible?: boolean | (() => boolean);
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDefinitionRender extends SettingDefinitionBase {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    control?: never;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    action?: never;
+    /**
+     * Renders the setting row imperatively.
+     *
+     * May return a cleanup function, invoked before the row is torn down.
+     * Not guaranteed to run when the host window is destroyed.
+     * @public
+     * @since 1.13.0
+     */
+    render: (setting: Setting, group: SettingGroup) => void | (() => void);
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingDropdownControl<K extends string = string> extends SettingControlBase<string, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'dropdown';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    options: Record<string, string>;
+}
+
+/**
+ * File-path input with a vault file suggester. Persists the selected file's
+ * full path including extension (e.g. `folder/note.md`). Resolve the saved
+ * path with `Vault.getFileByPath()`.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingFileControl<K extends string = string> extends SettingControlBase<string, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'file';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    placeholder?: string;
+    /**
+     * Optional filter — only files for which this returns truthy are suggested.
+     * @public
+     * @since 1.13.0
+     */
+    filter?: (file: TFile) => boolean;
+}
+
+/**
+ * Folder-path input with a vault folder suggester. Persists the selected folder's
+ * path (a string).
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingFolderControl<K extends string = string> extends SettingControlBase<string, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'folder';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    placeholder?: string;
+    /**
+     * Optional filter — only folders for which this returns truthy are suggested.
+     * @public
+     * @since 1.13.0
+     */
+    filter?: (folder: TFolder) => boolean;
+    /**
+     * Whether the vault root is offered as a suggestion. Default: false.
+     * @public
+     * @since 1.13.0
+     */
+    includeRoot?: boolean;
+}
+
+/**
+ * @public
+ * @since 1.11.0
+ */
+export class SettingGroup {
+
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    listEl: HTMLElement;
+
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    constructor(containerEl: HTMLElement);
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    setHeading(text: string | DocumentFragment): this;
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    addClass(...classes: string[]): this;
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    addSetting(cb: (setting: Setting) => void): this;
+    /**
+     * Add a search input at the beginning of the setting group. Useful for filtering
+     * results or adding an input for quick entry.
+     * @public
+     * @since 1.11.0
+     */
+    addSearch(cb: (component: SearchComponent) => any): this;
+
+    /**
+     * @public
+     * @since 1.11.0
+     */
+    addExtraButton(cb: (component: ExtraButtonComponent) => any): this;
+
+}
+
+/**
+ * A single item within a SettingDefinitionGroup — either a setting or a navigable page.
+ * @public
+ * @since 1.13.0
+ */
+export type SettingGroupItem<K extends string = string> = SettingDefinition<K> | SettingDefinitionPage<K>;
+
+/**
+ * Numeric text input. Persists a number; falls back to `defaultValue` (or `0`) if the
+ * input cannot be parsed.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingNumberControl<K extends string = string> extends SettingControlBase<number, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'number';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    placeholder?: string;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    min?: number;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    max?: number;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    step?: number | 'any';
+}
+
+/**
+ * Base class for a sub-page within a {@link SettingTab}. Use with the `page`
+ * factory on {@link SettingDefinitionPage} to render a sub-page imperatively
+ * — useful when the page's content is dynamic or doesn't fit cleanly into a
+ * list of definitions.
+ *
+ * For declarative sub-pages, use the `items` field on
+ * {@link SettingDefinitionPage} instead.
+ * @public
+ * @since 1.13.0
+ */
+export abstract class SettingPage {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    rootEl: HTMLElement;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    titlebarEl: HTMLElement;
+    /**
+     * Container for the page's content. Render into this element from
+     * {@link display}.
+     * @public
+     * @since 1.13.0
+     */
+    containerEl: HTMLElement;
+    /**
+     * Title displayed in the page titlebar.
+     * @public
+     * @since 1.13.0
+     */
+    title: string;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    constructor();
+    /**
+     * Called when the page is opened. Clears and re-renders content
+     * into {@link containerEl}.
+     * @public
+     * @since 1.13.0
+     */
+    abstract display(): void;
+    /**
+     * Hides the contents of the page. Any registered components should be
+     * unloaded when the page is hidden. Override this if you need to perform
+     * additional cleanup.
+     * Called when the user navigates away, the containing tab is switched, or
+     * the settings modal is closed. Not guaranteed to run when the host window
+     * is destroyed.
+     * @public
+     * @since 1.13.0
+     */
+    hide(): void;
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingSliderControl<K extends string = string> extends SettingControlBase<number, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'slider';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    min: number;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    max: number;
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    step: number;
+    /**
+     * Formats the value shown inline next to the slider. Return an empty
+     * string to hide the inline value entirely.
+     * @public
+     * @since 1.13.1
+     */
+    displayFormat?: (value: number) => string;
+}
+
+/**
+ * @public
  * @see {@link https://docs.obsidian.md/Plugins/User+interface/Settings#Register+a+settings+tab}
  * @since 0.9.7
  */
 export abstract class SettingTab {
 
+    /**
+     * The icon to display in the settings sidebar.
+     * @public
+     * @since 1.11.0
+     */
+    icon: IconName;
     /**
      * Reference to the app instance.
      * @public
@@ -5297,17 +6561,84 @@ export abstract class SettingTab {
     app: App;
 
     /**
-     * Outermost HTML element on the setting tab.
+     * HTML element for the setting tab content.
      * @public
      */
     containerEl: HTMLElement;
 
     /**
-     * Called when the settings tab should be rendered.
+     * Nested setting definitions as returned by getSettingDefinitions().
+     * Populated by update().
+     * @public
+     * @since 1.13.0
+     */
+    settingItems: SettingDefinitionItem[];
+
+    /**
+     * Override to provide setting definitions. Return an array of definitions
+     * and inline groups. Called on every display() and once when the tab is
+     * added to the setting modal for search indexing.
+     * @public
+     * @since 1.13.0
+     */
+    getSettingDefinitions(): SettingDefinitionItem[];
+    /**
+     * Stores the result of getSettingDefinitions() for rendering and search indexing.
+     * Called by addSettingTab() and by dynamic tabs when their data changes.
+     * @public
+     * @since 1.13.0
+     */
+    update(): void;
+    /**
+     * Read the current value for a control key. Called on every render of a
+     * `control`-type setting definition.
+     *
+     * The default implementation reads from `this.app.vault.getConfig` —
+     * appropriate for the app's own setting tabs. `PluginSettingTab` and
+     * `InternalPluginSettingTab` override this to read from their conventional
+     * settings storage; plugins with custom storage override on their
+     * subclass.
+     * @public
+     * @since 1.13.0
+     */
+    getControlValue(key: string): unknown;
+    /**
+     * Persist a new value for a control key. Called on user change of a
+     * `control`-type setting definition.
+     *
+     * The default implementation writes to `this.app.vault.setConfig`.
+     * Override to persist elsewhere; pair with `getControlValue`.
+     * @public
+     * @since 1.13.0
+     */
+    setControlValue(key: string, value: unknown): void | Promise<void>;
+
+    /**
+     * Re-evaluate every `visible` and `disabled` predicate against the
+     * current state and apply the result to the rendered DOM. Call this
+     * from a `render` callback's onChange (or any other imperative path)
+     * after mutating state that other settings' predicates depend on.
+     *
+     * Cheap: toggles CSS state in place, no re-render. For changes that
+     * affect the structure of the definitions themselves (added or removed
+     * items), call `update()` instead.
+     * @public
+     * @since 1.13.0
+     */
+    refreshDomState(): void;
+
+    /**
+     * Override to render the tab imperatively.
+     *
+     * Not called when {@link getSettingDefinitions} returns a non-empty array;
+     * the tab is rendered declaratively from those definitions instead. Only
+     * implement display() as a fallback for plugins that need to support
+     * Obsidian versions older than 1.13.0.
      * @see {@link https://docs.obsidian.md/Plugins/User+interface/Settings#Register+a+settings+tab}
+     * @deprecated Since 1.13.0. Use {@link getSettingDefinitions} instead.
      * @public
      */
-    abstract display(): void;
+    display(): void;
     /**
      * Hides the contents of the setting tab.
      * Any registered components should be unloaded when the view is hidden.
@@ -5315,6 +6646,59 @@ export abstract class SettingTab {
      * @public
      */
     hide(): void;
+}
+
+/**
+ * Multi-line text input. Persists a string.
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingTextAreaControl<K extends string = string> extends SettingControlBase<string, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'textarea';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    placeholder?: string;
+    /**
+     * Initial number of visible rows.
+     * @public
+     * @since 1.13.0
+     */
+    rows?: number;
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingTextControl<K extends string = string> extends SettingControlBase<string, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'text';
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    placeholder?: string;
+}
+
+/**
+ * @public
+ * @since 1.13.0
+ */
+export interface SettingToggleControl<K extends string = string> extends SettingControlBase<boolean, K> {
+    /**
+     * @public
+     * @since 1.13.0
+     */
+    type: 'toggle';
 }
 
 /**
@@ -5377,57 +6761,23 @@ export class SliderComponent extends ValueComponent<number> {
      */
     getValuePretty(): string;
     /**
+     * Set a custom formatter for the value shown inline next to the slider.
      * @public
-     * @since 0.9.7
+     * @since 1.13.0
      */
-    setDynamicTooltip(): this;
+    setDisplayFormat(format: (value: number) => string): this;
     /**
      * @public
      * @since 0.9.7
+     * @deprecated The value is now always shown inline next to the slider.
      */
-    showTooltip(): void;
+    setDynamicTooltip(): this;
+
     /**
      * @public
      * @since 0.9.7
      */
     onChange(callback: (value: number) => any): this;
-}
-
-/**
- * @public
- * @since 1.10.0
- */
-export interface SliderOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'slider';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: number;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    min?: number;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    max?: number;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    step?: number;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    instant?: boolean;
 }
 
 /**
@@ -5758,28 +7108,6 @@ export abstract class TextFileView extends EditableFileView {
 
 /**
  * @public
- * @since 1.10.0
- */
-export interface TextOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'text';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: string;
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    placeholder?: string;
-}
-
-/**
- * @public
  * @since 0.9.7
  */
 export class TFile extends TAbstractFile {
@@ -5867,23 +7195,6 @@ export class ToggleComponent extends ValueComponent<boolean> {
      * @since 0.9.7
      */
     onChange(callback: (value: boolean) => any): this;
-}
-
-/**
- * @public
- * @since 1.10.0
- */
-export interface ToggleOption extends BaseOption {
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    type: 'toggle';
-    /**
-     * @public
-     * @since 1.10.0
-     */
-    default?: boolean;
 }
 
 /** @public */
@@ -6173,6 +7484,15 @@ export class Vault extends Events {
      */
     append(file: TFile, data: string, options?: DataWriteOptions): Promise<void>;
     /**
+     * Add data to the end of a binary file inside the vault.
+     * @param file - The file
+     * @param data - the data to add
+     * @param options - (Optional)
+     * @public
+     * @since 1.12.3
+     */
+    appendBinary(file: TFile, data: ArrayBuffer, options?: DataWriteOptions): Promise<void>;
+    /**
      * Atomically read, modify, and save the contents of a note.
      * @param file - the file to be read and modified.
      * @param fn - a callback function which returns the new content of the note synchronously.
@@ -6378,16 +7698,6 @@ export abstract class View extends Component {
  * @public
  */
 export type ViewCreator = (leaf: WorkspaceLeaf) => View;
-
-/**
- * ViewOption and the associated sub-types are configuration-driven settings controls
- * which can be provided by a {@link BasesViewRegistration} to expose configuration options
- * to users in the view config menu of the Bases toolbar.
- *
- * @public
- * @since 1.10.0
- */
-export type ViewOption = DropdownOption | FileOption | FolderOption | FormulaOption | GroupOption | MultitextOption | PropertyOption | SliderOption | TextOption | ToggleOption;
 
 /**
  * @public
@@ -7165,5 +8475,8 @@ export interface WorkspaceWindowInitData {
 
 export { }
 
-/** @public */
+/**
+ * Can be any Lucide icon name or an internal icon name.
+ * @public
+ */
 export type IconName = string;
