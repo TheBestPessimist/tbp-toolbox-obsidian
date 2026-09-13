@@ -35,8 +35,8 @@ kotlin {
 
 	// this compilerOptions block applies to ALL kotlin source sets in this project
 	compilerOptions {
-		apiVersion = KotlinVersion.KOTLIN_2_3
-		languageVersion = KotlinVersion.KOTLIN_2_3
+		apiVersion = KotlinVersion.KOTLIN_2_4
+		languageVersion = KotlinVersion.KOTLIN_2_4
 	}
 
 	sourceSets {
