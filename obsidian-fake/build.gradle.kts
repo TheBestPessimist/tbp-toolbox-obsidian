@@ -1,4 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     id("javascript-build")
@@ -9,13 +8,8 @@ kotlin {
 		// Set the module name to "obsidian" so it can be required as require("obsidian")
 		outputModuleName = "obsidian"
 
-		// Use nodejs target since tests run in Node.js
-		nodejs {
-		}
-
 		// Generate a library (not executable)
 		binaries.library()
-
 	}
 
 	sourceSets {

@@ -8,15 +8,8 @@ kotlin {
 	js {
 		outputModuleName = "shared" // todo far in the future: change this module's name
 
-		// Obsidian is an electron application
-		// so node seems like a decent choice
-		nodejs {
-		}
-
 		// Generate executable binary (single .js file containing the whole program)
 		binaries.executable()
-
-
 	}
 
 	sourceSets {
@@ -60,6 +53,8 @@ tasks.wrapper {
 	distributionType = Wrapper.DistributionType.ALL
 }
 
+val obsidianPath = """D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js"""
+
 tasks.register<Exec>("buildPlugin") {
 	group = "build"
 	description = "Build Obsidian plugin: compile Kotlin to JS and copy to main.js"
@@ -71,7 +66,7 @@ tasks.register<Exec>("buildPlugin") {
 	// 2. Copy the generated shared.js to main.js
 	val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 	if (isWindows) {
-		commandLine("cmd", "/c", "copy", """build\compileSync\js\main\developmentExecutable\kotlin\shared.js""","""D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js""")
+		commandLine("cmd", "/c", "copy", """build\compileSync\js\main\developmentExecutable\kotlin\shared.js""",obsidianPath)
 	} else {
 		commandLine("cp", "shared/build/compileSync/js/main/developmentExecutable/kotlin/shared.js", "main.js")
 	}
@@ -89,7 +84,7 @@ tasks.register<Exec>("buildPluginProduction") {
 	val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 	if (isWindows) {
 		// commandLine("cmd", "/c", "copy", "build\\compileSync\\js\\main\\productionExecutable\\kotlin\\shared.js", "main.js")
-		commandLine("cmd", "/c", "copy", """build\compileSync\js\main\productionExecutable\kotlin\shared.js""", """D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js""")
+        commandLine("cmd", "/c", "copy", """build\compileSync\js\main\productionExecutable\kotlin\shared.js""", obsidianPath)
 	} else {
 		commandLine("cp", "shared/build/compileSync/js/main/productionExecutable/kotlin/shared.js", "main.js")
 	}

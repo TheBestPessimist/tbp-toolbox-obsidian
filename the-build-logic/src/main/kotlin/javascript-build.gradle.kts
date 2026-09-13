@@ -16,7 +16,6 @@ kotlin {
         // Apparently generating TypeScript definitions may help with interop and IDE debugging/support
         generateTypeScriptDefinitions()
 
-
         // this compilerOptions block applies ONLY to the JS source set
         compilerOptions {
             // Target ES2015 for modern JavaScript features
@@ -28,5 +27,9 @@ kotlin {
             moduleKind = org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_COMMONJS
         }
 
+        // Obsidian is an electron application
+        // so node seems like a decent choice
+        nodejs {
+        }
     }
 }

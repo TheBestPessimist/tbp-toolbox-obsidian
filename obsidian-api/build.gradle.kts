@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 plugins {
     id("javascript-build")
 }
@@ -8,10 +6,6 @@ kotlin {
     js {
         // This is just an API definition library, not a runnable module
         // We don't set outputModuleName because this won't be compiled to a standalone module
-
-        // Use nodejs target for compatibility
-        nodejs {
-        }
 
         // This is a library of external declarations only
         binaries.library()
