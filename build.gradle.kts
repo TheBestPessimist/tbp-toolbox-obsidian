@@ -91,7 +91,7 @@ tasks.register<Exec>("buildPlugin") {
 	// 2. Copy the generated shared.js to main.js
 	val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 	if (isWindows) {
-		commandLine("cmd", "/c", "copy", "build\\compileSync\\js\\main\\developmentExecutable\\kotlin\\shared.js","D:\\all\\notes\\.obsidian\\plugins\\tbp-toolbox\\main.js")
+		commandLine("cmd", "/c", "copy", """build\compileSync\js\main\developmentExecutable\kotlin\shared.js""","""D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js""")
 	} else {
 		commandLine("cp", "shared/build/compileSync/js/main/developmentExecutable/kotlin/shared.js", "main.js")
 	}
@@ -109,7 +109,7 @@ tasks.register<Exec>("buildPluginProduction") {
 	val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 	if (isWindows) {
 		// commandLine("cmd", "/c", "copy", "build\\compileSync\\js\\main\\productionExecutable\\kotlin\\shared.js", "main.js")
-		commandLine("cmd", "/c", "copy", "build\\compileSync\\js\\main\\productionExecutable\\kotlin\\shared.js", "D:\\all\\notes\\.obsidian\\plugins\\tbp-toolbox\\main.js")
+		commandLine("cmd", "/c", "copy", """build\compileSync\js\main\productionExecutable\kotlin\shared.js""", """D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js""")
 	} else {
 		commandLine("cp", "shared/build/compileSync/js/main/productionExecutable/kotlin/shared.js", "main.js")
 	}
