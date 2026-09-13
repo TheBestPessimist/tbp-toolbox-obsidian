@@ -16,19 +16,7 @@ kotlin {
 		// Generate executable binary (single .js file containing the whole program)
 		binaries.executable()
 
-		// Apparently this ay help with interop and IDE debugging
-		generateTypeScriptDefinitions()
 
-		// this compilerOptions block applies ONLY to the JS source set
-		compilerOptions {
-			// Target ES2015 for modern JavaScript features
-			target = "es2015"
-
-			// Use CommonJS module format for Obsidian plugin compatibility
-			// This is one of the official ways per https://kotlinlang.org/docs/js-modules.html
-			// an alternative to this is to write `js.useCommonJs()` outside of `compilerOptions`
-			moduleKind = org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_COMMONJS
-		}
 	}
 
 	sourceSets {

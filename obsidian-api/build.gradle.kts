@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
+    id("javascript-build")
 }
 
 kotlin {
@@ -16,19 +16,6 @@ kotlin {
         // This is a library of external declarations only
         binaries.library()
 
-        compilerOptions {
-            // Target ES2015 for modern JavaScript features
-            target = "es2015"
-
-            // Use CommonJS module format to match the main project
-            moduleKind = org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_COMMONJS
-        }
-    }
-
-    // Apply compiler options to all source sets
-    compilerOptions {
-        apiVersion = KotlinVersion.KOTLIN_2_4
-        languageVersion = KotlinVersion.KOTLIN_2_4
     }
 
     sourceSets {
