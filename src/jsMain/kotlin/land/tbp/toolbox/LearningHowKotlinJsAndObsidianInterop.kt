@@ -12,6 +12,8 @@ fun TbpToolboxPlugin.setupPlugin() {
 
     // Add settings tab
     otherDemoFeatures(app, this)
+
+    debug(this)
 }
 
 // interface MyPluginSettings {
@@ -21,3 +23,17 @@ fun TbpToolboxPlugin.setupPlugin() {
 // class DefaultSettings : MyPluginSettings {
 //     override var mySetting: String = "default"
 // }
+
+fun debug(plugin: TbpToolboxPlugin) {
+    plugin.addRibbonIcon(
+        "dice",
+        "Print leaf types",
+    )
+    {
+        plugin.app.workspace.iterateAllLeaves {leaf ->
+            console.log(leaf)
+            console.log(leaf.getViewState().type);
+
+        }
+    }
+}
