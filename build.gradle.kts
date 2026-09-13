@@ -4,6 +4,7 @@ plugins {
 	alias(libs.plugins.kotlinMultiplatform)
 	alias(libs.plugins.kotest)
 	alias(libs.plugins.ksp)
+    id("javascript-build")
 }
 
 kotlin {
