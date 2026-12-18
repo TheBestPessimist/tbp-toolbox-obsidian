@@ -18,8 +18,7 @@ kotlin {
 
         // this compilerOptions block applies ONLY to the JS source set
         compilerOptions {
-            // Target ES2015 for modern JavaScript features
-            target = "es2015"
+            target = "es2020"
 
             // Use CommonJS module format for Obsidian plugin compatibility
             // This is one of the official ways per https://kotlinlang.org/docs/js-modules.html
