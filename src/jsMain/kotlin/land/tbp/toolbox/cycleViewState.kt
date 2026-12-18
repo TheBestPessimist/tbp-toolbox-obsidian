@@ -50,7 +50,7 @@ private fun cycleViewStateForwardCallback(leaf: WorkspaceLeaf) {
 
 
 
-    KotlinLoggingConfiguration.logLevel = Level.TRACE
+    KotlinLoggingConfiguration.direct.logLevel = Level.TRACE
     log().log.info { "log info" }
     // log.trace { "log trace" }
     // log.debug { "log debug" }

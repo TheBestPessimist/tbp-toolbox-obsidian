@@ -6,7 +6,7 @@ this is needed because GRADLE FUCKING SUCKS and an included build cannot use ver
 - https://github.com/gradle/gradle/issues/15383
 */
 plugins {
-    id("dev.panuszewski.typesafe-conventions") version "0.11.1"
+    id("dev.panuszewski.typesafe-conventions") version "0.12.2"
 }
 
 typesafeConventions {

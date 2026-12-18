@@ -16,10 +16,10 @@ kotlin {
         jsMain {
             dependencies {
                 api(kotlin("stdlib-js"))
-                implementation(devNpm("obsidian", "latest"))
-                implementation(devNpm("@codemirror/state", "6.5.0"))
-                implementation(devNpm("@codemirror/view", "6.38.1"))
-                implementation(devNpm("moment", "2.30.1"))
+                npmDev("obsidian", "latest")
+                npmDev("@codemirror/state", "6.5.0")
+                npmDev("@codemirror/view", "6.38.1")
+                npmDev("moment", "2.30.1")
             }
         }
     }

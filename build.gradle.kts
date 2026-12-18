@@ -17,7 +17,7 @@ kotlin {
 			dependencies {
 				api(kotlin("stdlib"))
 				implementation(libs.kotlinx.coroutines.core)
-                implementation ("io.github.oshai:kotlin-logging:7.0.13")
+                implementation ("io.github.oshai:kotlin-logging:8.0.7")
 			}
 		}
 
@@ -49,7 +49,6 @@ kotlin {
 }
 
 tasks.wrapper {
-	gradleVersion = "9.7.1"
 	distributionType = Wrapper.DistributionType.ALL
 }
 

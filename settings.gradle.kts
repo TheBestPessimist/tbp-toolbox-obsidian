@@ -18,7 +18,7 @@ dependencyResolutionManagement {
     // See https://github.com/JetBrains/kotlin-wrappers/blob/master/README.md#using-in-your-projects
     versionCatalogs {
         create("kotlinWrappers") {
-            val wrappersVersion = "2026.9.1"
+            val wrappersVersion = "2026.12.2"
             from("org.jetbrains.kotlin-wrappers:kotlin-wrappers-catalog:$wrappersVersion")
         }
     }
