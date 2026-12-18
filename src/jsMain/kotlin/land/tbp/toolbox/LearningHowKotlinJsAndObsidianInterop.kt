@@ -6,6 +6,7 @@ fun TbpToolboxPlugin.setupPlugin() {
     // Add command to cycle view mode: Source → Preview → ReadOnly and backwards
     addCommand(cycleViewStateForwardCommand(app))
     addCommand(cycleViewStateBackwardCommand(app))
+    addCommand(copyToClipboardForMicroshitsoftFecesCommand(app))
 
 
     registerEvent(pinFileOnTabChange(app))
