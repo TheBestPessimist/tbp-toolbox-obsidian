@@ -1,4 +1,4 @@
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,26 +14,26 @@ import kotlin.js.Promise
  * Main plugin class.
  * This is exported via the root-level ObsidianPlugin wrapper class.
  */
-open class TbpToolboxPlugin(app: App, manifest: PluginManifest) : Plugin(app, manifest) {
+open class TbpToolboxForObsidianPlugin(app: App, manifest: PluginManifest) : Plugin(app, manifest) {
     // var settings: MyPluginSettings = DefaultSettings()
 
     // Note that using `MainScope()` does not work!
     private val pluginScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onload(): Promise<Unit> {
-        console.log("Loading TbpToolboxPlugin in Kotlin!")
+        console.log("Loading TbpToolboxForObsidianPlugin in Kotlin!")
 
         return pluginScope.promise {
             // loadSettings()
             setupPlugin()
             // delay(10.seconds)
         }.catch {
-            console.error("Error loading TbpToolboxPlugin", it)
+            console.error("Error loading TbpToolboxForObsidianPlugin", it)
         }
     }
 
     override fun onunload() {
-        console.log("Unloading TbpToolboxPlugin")
+        console.log("Unloading TbpToolboxForObsidianPlugin")
         pluginScope.cancel()
     }
 

@@ -1,7 +1,7 @@
 ### Project Structure
 
 ```
-tbp-toolbox
+tbp-toolbox-for-obsidian
 ├── obsidian-api        external declarations (@file:JsModule("obsidian"))
 │
 ├── obsidian-fake       Implementations only; used for tests now depends on obsidian-api; @JsExport dummy classes

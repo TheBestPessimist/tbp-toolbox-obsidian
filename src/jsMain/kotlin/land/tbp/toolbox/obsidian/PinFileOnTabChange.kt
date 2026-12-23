@@ -1,4 +1,4 @@
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
 import obsidian.App
 import obsidian.EventRef

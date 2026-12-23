@@ -1,16 +1,16 @@
-package land.tbp.toolbox.demostuff
+package land.tbp.toolbox.obsidian.demostuff
 
-import land.tbp.toolbox.TbpToolboxPlugin
-import land.tbp.toolbox.addClass
-import land.tbp.toolbox.empty
-import land.tbp.toolbox.setText
+import land.tbp.toolbox.obsidian.TbpToolboxForObsidianPlugin
+import land.tbp.toolbox.obsidian.addClass
+import land.tbp.toolbox.obsidian.empty
+import land.tbp.toolbox.obsidian.setText
 import obsidian.App
 import obsidian.Notice
 import obsidian.PluginSettingTab
 import obsidian.Setting
 import org.w3c.dom.events.MouseEvent
 
-fun otherDemoFeatures(app: App, plugin: TbpToolboxPlugin) {
+fun otherDemoFeatures(app: App, plugin: TbpToolboxForObsidianPlugin) {
     // plugin.addSettingTab(SampleSettingTab(app, plugin))
 
     // Add status bar item
@@ -34,7 +34,7 @@ fun otherDemoFeatures(app: App, plugin: TbpToolboxPlugin) {
 /**
  * Sample Settings Tab - pure Kotlin implementation
  */
-// class SampleSettingTab(app: App, val tbpToolboxPlugin: TbpToolboxPlugin) : PluginSettingTab(app, tbpToolboxPlugin) {
+// class SampleSettingTab(app: App, val tbpToolboxForObsidianPlugin: TbpToolboxForObsidianPlugin) : PluginSettingTab(app, tbpToolboxForObsidianPlugin) {
 //
 //     override fun display() {
 //         containerEl.empty()
@@ -45,10 +45,10 @@ fun otherDemoFeatures(app: App, plugin: TbpToolboxPlugin) {
 //             .addText { text ->
 //                 text
 //                     .setPlaceholder("Enter your secret")
-//                     .setValue(tbpToolboxPlugin.settings.mySetting)
+//                     .setValue(tbpToolboxForObsidianPlugin.settings.mySetting)
 //                     .onChange { value ->
-//                         tbpToolboxPlugin.settings.mySetting = value
-//                         tbpToolboxPlugin.saveSettings()
+//                         tbpToolboxForObsidianPlugin.settings.mySetting = value
+//                         tbpToolboxForObsidianPlugin.saveSettings()
 //                     }
 //             }
 //     }

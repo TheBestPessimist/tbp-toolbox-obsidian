@@ -1,4 +1,4 @@
-rootProject.name = "tbp-toolbox-obsidian"
+rootProject.name = "tbp-toolbox-for-obsidian"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

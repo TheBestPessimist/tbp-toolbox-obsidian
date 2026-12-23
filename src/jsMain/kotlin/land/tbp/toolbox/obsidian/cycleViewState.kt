@@ -1,4 +1,4 @@
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import io.github.oshai.kotlinlogging.Level

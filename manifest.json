@@ -1,10 +1,9 @@
 {
-	"id": "tbp-toolbox",
-	"name": "TBP Toolbox",
+	"id": "tbp-toolbox-for-obsidian",
+	"name": "TBP Toolbox for Obsidian",
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
-	"description": "A toolbox plugin built with Kotlin/JS",
+	"description": "A toolbox plugin built with Kotlin/JS. Everything and the kitchen sink!",
 	"author": "TheBestPessimist",
 	"isDesktopOnly": false
 }
-

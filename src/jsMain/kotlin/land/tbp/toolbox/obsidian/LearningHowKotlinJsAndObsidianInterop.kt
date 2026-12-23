@@ -1,8 +1,8 @@
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
-import land.tbp.toolbox.demostuff.otherDemoFeatures
+import land.tbp.toolbox.obsidian.demostuff.otherDemoFeatures
 
-fun TbpToolboxPlugin.setupPlugin() {
+fun TbpToolboxForObsidianPlugin.setupPlugin() {
     // Add command to cycle view mode: Source → Preview → ReadOnly and backwards
     addCommand(cycleViewStateForwardCommand(app))
     addCommand(cycleViewStateBackwardCommand(app))
@@ -25,7 +25,7 @@ fun TbpToolboxPlugin.setupPlugin() {
 //     override var mySetting: String = "default"
 // }
 
-fun debug(plugin: TbpToolboxPlugin) {
+fun debug(plugin: TbpToolboxForObsidianPlugin) {
     plugin.addRibbonIcon(
         "dice",
         "Print leaf types",

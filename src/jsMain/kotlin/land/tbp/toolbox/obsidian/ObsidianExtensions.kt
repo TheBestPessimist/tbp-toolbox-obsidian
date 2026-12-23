@@ -1,5 +1,5 @@
 // Extension functions for Obsidian API types
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
 import org.w3c.dom.HTMLElement
 

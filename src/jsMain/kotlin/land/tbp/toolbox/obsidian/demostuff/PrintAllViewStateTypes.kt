@@ -1,4 +1,4 @@
-package land.tbp.toolbox.demostuff
+package land.tbp.toolbox.obsidian.demostuff
 
 import obsidian.App
 import obsidian.Notice

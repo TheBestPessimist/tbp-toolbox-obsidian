@@ -1,7 +1,7 @@
-package land.tbp.toolbox.demostuff
+package land.tbp.toolbox.obsidian.demostuff
 
-import land.tbp.toolbox.empty
-import land.tbp.toolbox.setText
+import land.tbp.toolbox.obsidian.empty
+import land.tbp.toolbox.obsidian.setText
 import obsidian.App
 import obsidian.Modal
 

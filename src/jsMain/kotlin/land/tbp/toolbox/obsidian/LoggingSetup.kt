@@ -1,4 +1,4 @@
-package land.tbp.toolbox
+package land.tbp.toolbox.obsidian
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.logger
@@ -11,11 +11,11 @@ Note about Kotlin-Js logging:
 Putting this at the top of the file (outside a class) doesn't work because i cannot set a logger name,
 and the 'inferred name' is something crazy like
 ```
-at _init_properties_cycleViewState_kt__z40e06 (plugin:tbp-toolbox:8594:17)
+at _init_properties_cycleViewState_kt__z40e06 (plugin:tbp-toolbox-for-obsidian:8594:17)
 ```
 If i put it _inside_ a class, then my logs have a really stupid name such as:
 ```
-at new Companion_9 (plugin:tbp-toolbox:4045:24)
+at new Companion_9 (plugin:tbp-toolbox-for-obsidian:4045:24)
 ```
 
 It looks like there is no way to win this.
@@ -24,7 +24,7 @@ It looks like there is no way to win this.
 
 This doesn't work under any form. It gives the following error:
 ```kotlin
-Plugin failure: tbp-toolbox TypeError: context.m9 is not a function
+Plugin failure: tbp-toolbox-for-obsidian TypeError: context.m9 is not a function
 ```
 
 
@@ -45,7 +45,7 @@ See:
 //          * ```
 //          * Log output:
 //          * ```
-//          * INFO: [    at new Companion_9 (plugin:tbp-toolbox:4045:24)] log info
+//          * INFO: [    at new Companion_9 (plugin:tbp-toolbox-for-obsidian:4045:24)] log info
 //          * ```
 //          * ❌ This is bad because it doesn't use the correct class name
 //          */

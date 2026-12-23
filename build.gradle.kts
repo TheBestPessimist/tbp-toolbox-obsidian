@@ -52,7 +52,7 @@ tasks.wrapper {
 	distributionType = Wrapper.DistributionType.ALL
 }
 
-val obsidianPath = """D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox\main.js"""
+val obsidianPath = """D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox-for-obsidian\main.js"""
 
 tasks.register<Exec>("buildPlugin") {
 	group = "build"

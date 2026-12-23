@@ -18,7 +18,7 @@ related:
 ./gradlew buildPluginProduction
 ```
 
-Both tasks compile Kotlin to JS and copy `shared.js` to `D:\all\notes\.obsidian\plugins\tbp-toolbox\main.js`
+Both tasks compile Kotlin to JS and copy `shared.js` to `D:\all\Don't delegate understanding (notes)\.obsidian\plugins\tbp-toolbox-for-obsidian\main.js`
 
 **Important**: For production builds, ensure `kotlin.js.ir.output.granularity=whole-program` is **enabled** in `gradle.properties`. This bundles all dependencies into a single file.
 
